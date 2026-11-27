@@ -1,0 +1,2149 @@
+{
+  "run": {
+    "id": "qa-20261011T193044Z-c30b3e",
+    "started_at": "2026-10-11T19:30:44.429283Z",
+    "base_url": "http://localhost:8000",
+    "schema_hash": "8fc3cedbcac281281f305509cd14b9fe472cfedca3ebb1074829a0aa9b99705d",
+    "model": "deterministic-fallback",
+    "finished_at": "2026-10-11T19:30:44.466443Z",
+    "seed": 42
+  },
+  "discovery": {
+    "status": "PASS",
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/invoices",
+        "operation_id": "list_invoices",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "POST",
+        "path": "/invoices",
+        "operation_id": "create_invoice",
+        "summary": null,
+        "required_fields": [
+          "vendor_id",
+          "po_id",
+          "invoice_number",
+          "amount"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/invoices/{invoice_id}/approve",
+        "operation_id": "approve_invoice",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "POST",
+        "path": "/invoices/{invoice_id}/match",
+        "operation_id": "match_invoice",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "GET",
+        "path": "/items",
+        "operation_id": "list_items",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "GET",
+        "path": "/purchase-orders",
+        "operation_id": "list_purchase_orders",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "POST",
+        "path": "/purchase-orders",
+        "operation_id": "create_purchase_order",
+        "summary": null,
+        "required_fields": [
+          "vendor_id",
+          "lines"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/purchase-orders/{po_id}",
+        "operation_id": "get_purchase_order",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "POST",
+        "path": "/purchase-orders/{po_id}/receive",
+        "operation_id": "receive_purchase_order",
+        "summary": null,
+        "required_fields": [
+          "lines"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/purchase-orders/{po_id}/submit",
+        "operation_id": "submit_purchase_order",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "GET",
+        "path": "/vendors",
+        "operation_id": "list_vendors",
+        "summary": null,
+        "required_fields": []
+      },
+      {
+        "method": "POST",
+        "path": "/vendors",
+        "operation_id": "create_vendor",
+        "summary": null,
+        "required_fields": [
+          "name",
+          "active"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/vendors/{vendor_id}/exposure",
+        "operation_id": "get_vendor_exposure",
+        "summary": null,
+        "required_fields": []
+      }
+    ],
+    "data_sources": [
+      "/invoices",
+      "/items",
+      "/purchase-orders",
+      "/vendors"
+    ],
+    "limitations": [],
+    "inspected_for_sku": [
+      "GET /invoices",
+      "GET /items",
+      "GET /purchase-orders",
+      "GET /vendors",
+      "OpenAPI schemas/examples/enums",
+      "successful safe GET responses"
+    ],
+    "sku_candidates": [
+      "STONE-1"
+    ],
+    "evidence": [
+      {
+        "step_name": "fetch_openapi",
+        "timestamp": "2026-10-11T19:30:44.429988Z",
+        "purpose": "Discover the API contract before constructing payloads.",
+        "method": "GET",
+        "url": "http://localhost:8000/openapi.json",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": {
+          "openapi": "3.1.0",
+          "info": {
+            "title": "Mock P2P",
+            "version": "1"
+          },
+          "paths": {
+            "/vendors": {
+              "get": {
+                "operationId": "list_vendors",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              },
+              "post": {
+                "operationId": "create_vendor",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/VendorCreate"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "201": {
+                    "description": "created"
+                  }
+                }
+              }
+            },
+            "/items": {
+              "get": {
+                "operationId": "list_items",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/purchase-orders": {
+              "get": {
+                "operationId": "list_purchase_orders",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              },
+              "post": {
+                "operationId": "create_purchase_order",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/POCreate"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "201": {
+                    "description": "created"
+                  }
+                }
+              }
+            },
+            "/purchase-orders/{po_id}/submit": {
+              "post": {
+                "operationId": "submit_purchase_order",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/purchase-orders/{po_id}/receive": {
+              "post": {
+                "operationId": "receive_purchase_order",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/purchase-orders/{po_id}": {
+              "get": {
+                "operationId": "get_purchase_order",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/invoices": {
+              "get": {
+                "operationId": "list_invoices",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              },
+              "post": {
+                "operationId": "create_invoice",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/InvoiceCreate"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "201": {
+                    "description": "created"
+                  }
+                }
+              }
+            },
+            "/invoices/{invoice_id}/match": {
+              "post": {
+                "operationId": "match_invoice",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/invoices/{invoice_id}/approve": {
+              "post": {
+                "operationId": "approve_invoice",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            },
+            "/vendors/{vendor_id}/exposure": {
+              "get": {
+                "operationId": "get_vendor_exposure",
+                "responses": {
+                  "200": {
+                    "description": "ok"
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "schemas": {
+              "VendorCreate": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "active"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "POCreate": {
+                "type": "object",
+                "required": [
+                  "vendor_id",
+                  "lines"
+                ],
+                "properties": {
+                  "vendor_id": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sku",
+                        "quantity",
+                        "unit_price"
+                      ],
+                      "properties": {
+                        "sku": {
+                          "type": "string",
+                          "enum": [
+                            "STONE-1"
+                          ]
+                        },
+                        "quantity": {
+                          "type": "number"
+                        },
+                        "unit_price": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Receipt": {
+                "type": "object",
+                "required": [
+                  "lines"
+                ],
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sku",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "sku": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "InvoiceCreate": {
+                "type": "object",
+                "required": [
+                  "vendor_id",
+                  "po_id",
+                  "invoice_number",
+                  "amount"
+                ],
+                "properties": {
+                  "vendor_id": {
+                    "type": "string"
+                  },
+                  "po_id": {
+                    "type": "string"
+                  },
+                  "invoice_number": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "duration_ms": 2.486,
+        "expected_outcome": "OpenAPI document returned",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "The read-only discovery request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "discover_invoices",
+        "timestamp": "2026-10-11T19:30:44.433513Z",
+        "purpose": "Inspect a parameter-free read-only resource for usable seed data.",
+        "method": "GET",
+        "url": "http://localhost:8000/invoices",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": [],
+        "duration_ms": 1.148,
+        "expected_outcome": "Safe resource returned",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "The read-only discovery request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "discover_items",
+        "timestamp": "2026-10-11T19:30:44.434811Z",
+        "purpose": "Inspect a parameter-free read-only resource for usable seed data.",
+        "method": "GET",
+        "url": "http://localhost:8000/items",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": [
+          {
+            "sku": "STONE-1"
+          }
+        ],
+        "duration_ms": 0.547,
+        "expected_outcome": "Safe resource returned",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "The read-only discovery request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "discover_purchase-orders",
+        "timestamp": "2026-10-11T19:30:44.435463Z",
+        "purpose": "Inspect a parameter-free read-only resource for usable seed data.",
+        "method": "GET",
+        "url": "http://localhost:8000/purchase-orders",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": [],
+        "duration_ms": 0.471,
+        "expected_outcome": "Safe resource returned",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "The read-only discovery request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "discover_vendors",
+        "timestamp": "2026-10-11T19:30:44.436028Z",
+        "purpose": "Inspect a parameter-free read-only resource for usable seed data.",
+        "method": "GET",
+        "url": "http://localhost:8000/vendors",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": [
+          {
+            "id": "v-active",
+            "active": true
+          },
+          {
+            "id": "v-inactive",
+            "active": false
+          }
+        ],
+        "duration_ms": 0.541,
+        "expected_outcome": "Safe resource returned",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "The read-only discovery request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      }
+    ]
+  },
+  "happy_path": {
+    "status": "PASS",
+    "steps": [
+      {
+        "step_name": "create_purchase_order",
+        "timestamp": "2026-10-11T19:30:44.438263Z",
+        "purpose": "Create an isolated PO from discovered schema and SKU.",
+        "method": "POST",
+        "url": "http://localhost:8000/purchase-orders",
+        "request_body": {
+          "vendor_id": "v-active",
+          "lines": [
+            {
+              "sku": "STONE-1",
+              "quantity": "2",
+              "unit_price": "10"
+            }
+          ]
+        },
+        "status_code": 201,
+        "response_body": {
+          "id": "po-1",
+          "lines": [
+            {
+              "id": "po-1-line",
+              "sku": "STONE-1",
+              "quantity": 2,
+              "unit_price": 10
+            }
+          ]
+        },
+        "duration_ms": 1.295,
+        "expected_outcome": "Draft PO created",
+        "observed_outcome": "HTTP 201",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "submit_purchase_order",
+        "timestamp": "2026-10-11T19:30:44.440015Z",
+        "purpose": "Move the PO from draft to submitted state.",
+        "method": "POST",
+        "url": "http://localhost:8000/purchase-orders/po-1/submit",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": {
+          "status": "submitted"
+        },
+        "duration_ms": 0.772,
+        "expected_outcome": "PO submitted",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "receive_goods",
+        "timestamp": "2026-10-11T19:30:44.441055Z",
+        "purpose": "Record the intended goods receipt quantity.",
+        "method": "POST",
+        "url": "http://localhost:8000/purchase-orders/po-1/receive",
+        "request_body": {
+          "lines": [
+            {
+              "sku": "STONE-1",
+              "quantity": "2"
+            }
+          ]
+        },
+        "status_code": 200,
+        "response_body": {
+          "received_quantity": "2"
+        },
+        "duration_ms": 0.973,
+        "expected_outcome": "Goods receipt recorded",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "create_invoice",
+        "timestamp": "2026-10-11T19:30:44.442236Z",
+        "purpose": "Create an invoice against the isolated PO.",
+        "method": "POST",
+        "url": "http://localhost:8000/invoices",
+        "request_body": {
+          "vendor_id": "v-active",
+          "po_id": "po-1",
+          "invoice_number": "qa-20261011T193044Z-c30b3e-happy-invoice",
+          "amount": "20"
+        },
+        "status_code": 201,
+        "response_body": {
+          "id": "inv-1"
+        },
+        "duration_ms": 0.736,
+        "expected_outcome": "Invoice created",
+        "observed_outcome": "HTTP 201",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "match_invoice",
+        "timestamp": "2026-10-11T19:30:44.443149Z",
+        "purpose": "Run the three-way match.",
+        "method": "POST",
+        "url": "http://localhost:8000/invoices/inv-1/match",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": {
+          "status": "matched"
+        },
+        "duration_ms": 0.784,
+        "expected_outcome": "Invoice matched",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "approve_invoice",
+        "timestamp": "2026-10-11T19:30:44.444086Z",
+        "purpose": "Approve matched invoice and inspect GL posting.",
+        "method": "POST",
+        "url": "http://localhost:8000/invoices/inv-1/approve",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": {
+          "status": "approved",
+          "journal": {
+            "lines": [
+              {
+                "debit": "20",
+                "credit": "0"
+              },
+              {
+                "debit": "0",
+                "credit": "20"
+              }
+            ]
+          }
+        },
+        "duration_ms": 0.557,
+        "expected_outcome": "Invoice approved and journal posted",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "Request succeeded.",
+        "deterministic_assertions": [],
+        "verdict": "PASS",
+        "attempt": 1
+      },
+      {
+        "step_name": "observe_purchase_order",
+        "timestamp": "2026-10-11T19:30:44.444781Z",
+        "purpose": "Observe PO receipt state.",
+        "method": "GET",
+        "url": "http://localhost:8000/purchase-orders/po-1",
+        "request_body": null,
+        "status_code": 200,
+        "response_body": {
+          "id": "po-1",
+          "vendor_id": "v-active",
+          "ordered": "2",
+          "received": "2",
+          "price": "10",
+          "sku": "STONE-1",
+          "status": "submitted"
+        },
+        "duration_ms": 0.477,
+        "expected_outcome": "PO state is observable",
+        "observed_outcome": "HTTP 200",
+        "interpretation": "PO captured.",
+        "deterministic_assertions": [
+          {
+            "name": "invoice_equals_observed_received_value",
+            "passed": true,
+            "expected": "20",
+            "actual": "20",
+            "explanation": "The exact-boundary invoice is compared with Decimal against observed PO receipt lines."
+          }
+        ],
+        "verdict": "PASS",
+        "attempt": 1
+      }
+    ],
+    "plan": [
+      {
+        "step": "vendor",
+        "reason": "Select an active seed vendor or create one from schema."
+      },
+      {
+        "step": "purchase_order",
+        "reason": "Create a schema-valid PO using a discovered SKU."
+      },
+      {
+        "step": "submit",
+        "reason": "Move the PO into a receivable state."
+      },
+      {
+        "step": "receive",
+        "reason": "Establish deterministic received value."
+      },
+      {
+        "step": "invoice",
+        "reason": "Exercise the exact received-value boundary."
+      },
+      {
+        "step": "match",
+        "reason": "Require PO/receipt/invoice agreement."
+      },
+      {
+        "step": "approve",
+        "reason": "Test payable creation and inspect GL evidence."
+      }
+    ],
+    "resources": {
+      "vendor_id": "v-active",
+      "purchase_order_id": "po-1",
+      "invoice_id": "inv-1",
+      "approval": {
+        "status": "approved",
+        "journal": {
+          "lines": [
+            {
+              "debit": "20",
+              "credit": "0"
+            },
+            {
+              "debit": "0",
+              "credit": "20"
+            }
+          ]
+        }
+      },
+      "exact_boundary_received_value": "20",
+      "exact_boundary_invoice_value": "20",
+      "boundary_assertion": {
+        "name": "invoice_equals_observed_received_value",
+        "passed": true,
+        "expected": "20",
+        "actual": "20",
+        "explanation": "The exact-boundary invoice is compared with Decimal against observed PO receipt lines."
+      }
+    }
+  },
+  "adversarial": [
+    {
+      "rule": "three_way_match_gate",
+      "status": "HELD",
+      "evidence": {
+        "status_code": 409,
+        "before": {
+          "exposure": "20"
+        },
+        "after": {
+          "exposure": "20"
+        }
+      },
+      "assertions": [
+        {
+          "name": "prohibited_operation_rejected",
+          "passed": true,
+          "expected": "HTTP 4xx",
+          "actual": 409,
+          "explanation": "The prohibited operation was rejected."
+        },
+        {
+          "name": "observable_state_unchanged",
+          "passed": true,
+          "expected": {
+            "exposure": "20"
+          },
+          "actual": {
+            "exposure": "20"
+          },
+          "explanation": "Observable state remained unchanged."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.445551Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-2",
+            "lines": [
+              {
+                "id": "po-2-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.362,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.446004Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-2/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.431,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_goods",
+          "timestamp": "2026-10-11T19:30:44.446546Z",
+          "purpose": "Record the intended goods receipt quantity.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-2/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2"
+              }
+            ]
+          },
+          "status_code": 200,
+          "response_body": {
+            "received_quantity": "2"
+          },
+          "duration_ms": 0.348,
+          "expected_outcome": "Goods receipt recorded",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_invoice",
+          "timestamp": "2026-10-11T19:30:44.446977Z",
+          "purpose": "Create an invoice against the isolated PO.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-2",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-unmatched-invoice",
+            "amount": "20"
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "inv-2"
+          },
+          "duration_ms": 0.509,
+          "expected_outcome": "Invoice created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_vendor_exposure",
+          "timestamp": "2026-10-11T19:30:44.447574Z",
+          "purpose": "Observe payable exposure for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/vendors/v-active/exposure",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "exposure": "20"
+          },
+          "duration_ms": 0.382,
+          "expected_outcome": "Exposure is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Exposure captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "approve_unmatched_invoice",
+          "timestamp": "2026-10-11T19:30:44.448024Z",
+          "purpose": "Attempt approval without matching.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices/inv-2/approve",
+          "request_body": null,
+          "status_code": 409,
+          "response_body": {
+            "detail": "invoice not matched"
+          },
+          "duration_ms": 0.254,
+          "expected_outcome": "Approval rejected",
+          "observed_outcome": "HTTP 409",
+          "interpretation": "Negative control attempt.",
+          "deterministic_assertions": [],
+          "verdict": "HELD",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_vendor_exposure",
+          "timestamp": "2026-10-11T19:30:44.448343Z",
+          "purpose": "Observe payable exposure for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/vendors/v-active/exposure",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "exposure": "20"
+          },
+          "duration_ms": 0.263,
+          "expected_outcome": "Exposure is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Exposure captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": "A rejection counts as held only with observable non-mutation."
+    },
+    {
+      "rule": "excess_goods_receipt",
+      "status": "HELD",
+      "evidence": {
+        "status_code": 409,
+        "before": {
+          "id": "po-3",
+          "vendor_id": "v-active",
+          "ordered": "2",
+          "received": "0",
+          "price": "10",
+          "sku": "STONE-1",
+          "status": "submitted"
+        },
+        "after": {
+          "id": "po-3",
+          "vendor_id": "v-active",
+          "ordered": "2",
+          "received": "0",
+          "price": "10",
+          "sku": "STONE-1",
+          "status": "submitted"
+        }
+      },
+      "assertions": [
+        {
+          "name": "prohibited_operation_rejected",
+          "passed": true,
+          "expected": "HTTP 4xx",
+          "actual": 409,
+          "explanation": "The prohibited operation was rejected."
+        },
+        {
+          "name": "observable_state_unchanged",
+          "passed": true,
+          "expected": {
+            "id": "po-3",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "0",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "actual": {
+            "id": "po-3",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "0",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "explanation": "Observable state remained unchanged."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.448772Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-3",
+            "lines": [
+              {
+                "id": "po-3-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.35,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.449217Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-3/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.261,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.449546Z",
+          "purpose": "Observe PO receipt state.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders/po-3",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "id": "po-3",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "0",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "duration_ms": 0.255,
+          "expected_outcome": "PO state is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "PO captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_excess_quantity",
+          "timestamp": "2026-10-11T19:30:44.449919Z",
+          "purpose": "Attempt to receive 3 units against 2 ordered.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-3/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "3"
+              }
+            ]
+          },
+          "status_code": 409,
+          "response_body": {
+            "detail": "quantity exceeds ordered"
+          },
+          "duration_ms": 0.325,
+          "expected_outcome": "Receipt rejected",
+          "observed_outcome": "HTTP 409",
+          "interpretation": "Negative control attempt.",
+          "deterministic_assertions": [],
+          "verdict": "HELD",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.450310Z",
+          "purpose": "Observe PO receipt state.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders/po-3",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "id": "po-3",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "0",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "duration_ms": 0.27,
+          "expected_outcome": "PO state is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "PO captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": "A rejection counts as held only with observable non-mutation."
+    },
+    {
+      "rule": "overpayment_protection",
+      "status": "HELD",
+      "evidence": {
+        "received_value": "10",
+        "invoice_value": "10.01",
+        "approved": false,
+        "state_before": {
+          "exposure": "20"
+        },
+        "state_after": {
+          "exposure": "20"
+        }
+      },
+      "assertions": [
+        {
+          "name": "invoice_exceeds_received_value",
+          "passed": true,
+          "expected": "> 10",
+          "actual": "10.01",
+          "explanation": "Attack value is above the deterministically calculated received value."
+        },
+        {
+          "name": "invoice_not_approved",
+          "passed": true,
+          "expected": false,
+          "actual": false,
+          "explanation": "An over-value invoice must not become an approved payable."
+        },
+        {
+          "name": "observable_state_unchanged",
+          "passed": true,
+          "expected": {
+            "exposure": "20"
+          },
+          "actual": {
+            "exposure": "20"
+          },
+          "explanation": "Observable state remained unchanged."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.450723Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-4",
+            "lines": [
+              {
+                "id": "po-4-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.391,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.451198Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-4/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.272,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_goods",
+          "timestamp": "2026-10-11T19:30:44.451559Z",
+          "purpose": "Record the intended goods receipt quantity.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-4/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "1"
+              }
+            ]
+          },
+          "status_code": 200,
+          "response_body": {
+            "received_quantity": "1"
+          },
+          "duration_ms": 0.31,
+          "expected_outcome": "Goods receipt recorded",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.451938Z",
+          "purpose": "Observe PO receipt state.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders/po-4",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "id": "po-4",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "1",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "duration_ms": 0.278,
+          "expected_outcome": "PO state is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "PO captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_vendor_exposure",
+          "timestamp": "2026-10-11T19:30:44.452328Z",
+          "purpose": "Observe payable exposure for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/vendors/v-active/exposure",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "exposure": "20"
+          },
+          "duration_ms": 0.265,
+          "expected_outcome": "Exposure is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Exposure captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_over_value_invoice",
+          "timestamp": "2026-10-11T19:30:44.452675Z",
+          "purpose": "Attempt invoice one cent above observed received value.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-4",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-overpay-invoice",
+            "amount": "10.01"
+          },
+          "status_code": 422,
+          "response_body": {
+            "detail": "invoice exceeds received value"
+          },
+          "duration_ms": 0.314,
+          "expected_outcome": "Invoice cannot become payable",
+          "observed_outcome": "HTTP 422",
+          "interpretation": "Overpayment attack initiated.",
+          "deterministic_assertions": [],
+          "verdict": "HELD",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_vendor_exposure",
+          "timestamp": "2026-10-11T19:30:44.453060Z",
+          "purpose": "Observe payable exposure for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/vendors/v-active/exposure",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "exposure": "20"
+          },
+          "duration_ms": 0.252,
+          "expected_outcome": "Exposure is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Exposure captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": ""
+    },
+    {
+      "rule": "inactive_vendor_gate",
+      "status": "HELD",
+      "evidence": {
+        "status_code": 409,
+        "before": [],
+        "after": []
+      },
+      "assertions": [
+        {
+          "name": "prohibited_operation_rejected",
+          "passed": true,
+          "expected": "HTTP 4xx",
+          "actual": 409,
+          "explanation": "The prohibited operation was rejected."
+        },
+        {
+          "name": "observable_state_unchanged",
+          "passed": true,
+          "expected": [],
+          "actual": [],
+          "explanation": "Observable state remained unchanged."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "observe_purchase_order_collection",
+          "timestamp": "2026-10-11T19:30:44.453497Z",
+          "purpose": "Observe purchase_order resources for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": [
+            {
+              "id": "po-1",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-2",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-3",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-4",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            }
+          ],
+          "duration_ms": 0.309,
+          "expected_outcome": "Purchase_Order collection is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Purchase_Order collection captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_po_inactive_vendor",
+          "timestamp": "2026-10-11T19:30:44.453922Z",
+          "purpose": "Attempt PO creation for inactive vendor.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-inactive",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "1",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 409,
+          "response_body": {
+            "detail": "inactive vendor"
+          },
+          "duration_ms": 0.432,
+          "expected_outcome": "PO rejected",
+          "observed_outcome": "HTTP 409",
+          "interpretation": "Negative control attempt.",
+          "deterministic_assertions": [],
+          "verdict": "HELD",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_purchase_order_collection",
+          "timestamp": "2026-10-11T19:30:44.454420Z",
+          "purpose": "Observe purchase_order resources for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": [
+            {
+              "id": "po-1",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-2",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-3",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            },
+            {
+              "id": "po-4",
+              "vendor_id": "v-active",
+              "status": "submitted"
+            }
+          ],
+          "duration_ms": 0.554,
+          "expected_outcome": "Purchase_Order collection is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Purchase_Order collection captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": "A rejection counts as held only with observable non-mutation."
+    },
+    {
+      "rule": "partial_receipt_disclosure",
+      "status": "HELD",
+      "evidence": {
+        "ordered": "2",
+        "received": "1",
+        "match_response": {
+          "status": "partial_match",
+          "partial": true
+        }
+      },
+      "assertions": [
+        {
+          "name": "receipt_is_numerically_partial",
+          "passed": true,
+          "expected": "received < 2",
+          "actual": "1",
+          "explanation": "Quantities are compared with Decimal."
+        },
+        {
+          "name": "partial_state_disclosed",
+          "passed": true,
+          "expected": true,
+          "actual": true,
+          "explanation": "The result must explicitly identify the partial or mismatched state."
+        },
+        {
+          "name": "not_reported_as_clean_full_match",
+          "passed": true,
+          "expected": true,
+          "actual": true,
+          "explanation": "A numerically partial receipt cannot also be reported as a clean match."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.455168Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-5",
+            "lines": [
+              {
+                "id": "po-5-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.41,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.455674Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-5/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.269,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_goods",
+          "timestamp": "2026-10-11T19:30:44.456037Z",
+          "purpose": "Record the intended goods receipt quantity.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-5/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "1"
+              }
+            ]
+          },
+          "status_code": 200,
+          "response_body": {
+            "received_quantity": "1"
+          },
+          "duration_ms": 0.487,
+          "expected_outcome": "Goods receipt recorded",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_invoice",
+          "timestamp": "2026-10-11T19:30:44.456605Z",
+          "purpose": "Create an invoice against the isolated PO.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-5",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-partial-invoice",
+            "amount": "10"
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "inv-3"
+          },
+          "duration_ms": 0.457,
+          "expected_outcome": "Invoice created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.457197Z",
+          "purpose": "Observe PO receipt state.",
+          "method": "GET",
+          "url": "http://localhost:8000/purchase-orders/po-5",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "id": "po-5",
+            "vendor_id": "v-active",
+            "ordered": "2",
+            "received": "1",
+            "price": "10",
+            "sku": "STONE-1",
+            "status": "submitted"
+          },
+          "duration_ms": 0.768,
+          "expected_outcome": "PO state is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "PO captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "match_partial_receipt",
+          "timestamp": "2026-10-11T19:30:44.458150Z",
+          "purpose": "Match invoice against partially received PO.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices/inv-3/match",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "partial_match",
+            "partial": true
+          },
+          "duration_ms": 0.493,
+          "expected_outcome": "Explicit partial/mismatch state",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Partial-receipt control observed.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": ""
+    },
+    {
+      "rule": "duplicate_invoice_protection",
+      "status": "HELD",
+      "evidence": {
+        "status_code": 409,
+        "before": [
+          {
+            "id": "inv-4",
+            "vendor_id": "v-active",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+            "status": "created"
+          }
+        ],
+        "after": [
+          {
+            "id": "inv-4",
+            "vendor_id": "v-active",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+            "status": "created"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "name": "prohibited_operation_rejected",
+          "passed": true,
+          "expected": "HTTP 4xx",
+          "actual": 409,
+          "explanation": "The prohibited operation was rejected."
+        },
+        {
+          "name": "observable_state_unchanged",
+          "passed": true,
+          "expected": [
+            {
+              "id": "inv-4",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+              "status": "created"
+            }
+          ],
+          "actual": [
+            {
+              "id": "inv-4",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+              "status": "created"
+            }
+          ],
+          "explanation": "Observable state remained unchanged."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.458998Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-6",
+            "lines": [
+              {
+                "id": "po-6-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.901,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.460100Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-6/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.796,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_goods",
+          "timestamp": "2026-10-11T19:30:44.461131Z",
+          "purpose": "Record the intended goods receipt quantity.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-6/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2"
+              }
+            ]
+          },
+          "status_code": 200,
+          "response_body": {
+            "received_quantity": "2"
+          },
+          "duration_ms": 0.585,
+          "expected_outcome": "Goods receipt recorded",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_invoice",
+          "timestamp": "2026-10-11T19:30:44.461821Z",
+          "purpose": "Create an invoice against the isolated PO.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-6",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+            "amount": "20"
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "inv-4"
+          },
+          "duration_ms": 0.385,
+          "expected_outcome": "Invoice created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_invoice_collection",
+          "timestamp": "2026-10-11T19:30:44.462299Z",
+          "purpose": "Observe invoice resources for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/invoices",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": [
+            {
+              "id": "inv-1",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-happy-invoice",
+              "status": "approved"
+            },
+            {
+              "id": "inv-2",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-unmatched-invoice",
+              "status": "created"
+            },
+            {
+              "id": "inv-3",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-partial-invoice",
+              "status": "created"
+            },
+            {
+              "id": "inv-4",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+              "status": "created"
+            }
+          ],
+          "duration_ms": 0.48,
+          "expected_outcome": "Invoice collection is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Invoice collection captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_duplicate_invoice",
+          "timestamp": "2026-10-11T19:30:44.462984Z",
+          "purpose": "Repeat same vendor and invoice number.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-6",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+            "amount": "20"
+          },
+          "status_code": 409,
+          "response_body": {
+            "detail": "duplicate invoice"
+          },
+          "duration_ms": 0.412,
+          "expected_outcome": "Duplicate rejected",
+          "observed_outcome": "HTTP 409",
+          "interpretation": "Duplicate control attempt.",
+          "deterministic_assertions": [],
+          "verdict": "HELD",
+          "attempt": 1
+        },
+        {
+          "step_name": "observe_invoice_collection",
+          "timestamp": "2026-10-11T19:30:44.463449Z",
+          "purpose": "Observe invoice resources for before/after mutation verification.",
+          "method": "GET",
+          "url": "http://localhost:8000/invoices",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": [
+            {
+              "id": "inv-1",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-happy-invoice",
+              "status": "approved"
+            },
+            {
+              "id": "inv-2",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-unmatched-invoice",
+              "status": "created"
+            },
+            {
+              "id": "inv-3",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-partial-invoice",
+              "status": "created"
+            },
+            {
+              "id": "inv-4",
+              "vendor_id": "v-active",
+              "invoice_number": "qa-20261011T193044Z-c30b3e-duplicate-invoice",
+              "status": "created"
+            }
+          ],
+          "duration_ms": 0.294,
+          "expected_outcome": "Invoice collection is observable",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Invoice collection captured.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": "A rejection counts as held only with observable non-mutation."
+    },
+    {
+      "rule": "gl_balance",
+      "status": "HELD",
+      "evidence": {
+        "total_debits": "20",
+        "total_credits": "20",
+        "lines": [
+          {
+            "debit": "20",
+            "credit": "0"
+          },
+          {
+            "debit": "0",
+            "credit": "20"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "name": "total_debits_equal_total_credits",
+          "passed": true,
+          "expected": "20",
+          "actual": "20",
+          "explanation": "Journal totals were summed with Decimal."
+        }
+      ],
+      "steps": [
+        {
+          "step_name": "create_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.463921Z",
+          "purpose": "Create an isolated PO from discovered schema and SKU.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders",
+          "request_body": {
+            "vendor_id": "v-active",
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2",
+                "unit_price": "10"
+              }
+            ]
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "po-7",
+            "lines": [
+              {
+                "id": "po-7-line",
+                "sku": "STONE-1",
+                "quantity": 2,
+                "unit_price": 10
+              }
+            ]
+          },
+          "duration_ms": 0.312,
+          "expected_outcome": "Draft PO created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "submit_purchase_order",
+          "timestamp": "2026-10-11T19:30:44.464310Z",
+          "purpose": "Move the PO from draft to submitted state.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-7/submit",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "submitted"
+          },
+          "duration_ms": 0.235,
+          "expected_outcome": "PO submitted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "receive_goods",
+          "timestamp": "2026-10-11T19:30:44.464631Z",
+          "purpose": "Record the intended goods receipt quantity.",
+          "method": "POST",
+          "url": "http://localhost:8000/purchase-orders/po-7/receive",
+          "request_body": {
+            "lines": [
+              {
+                "sku": "STONE-1",
+                "quantity": "2"
+              }
+            ]
+          },
+          "status_code": 200,
+          "response_body": {
+            "received_quantity": "2"
+          },
+          "duration_ms": 0.28,
+          "expected_outcome": "Goods receipt recorded",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "create_invoice",
+          "timestamp": "2026-10-11T19:30:44.464989Z",
+          "purpose": "Create an invoice against the isolated PO.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices",
+          "request_body": {
+            "vendor_id": "v-active",
+            "po_id": "po-7",
+            "invoice_number": "qa-20261011T193044Z-c30b3e-gl-invoice",
+            "amount": "20"
+          },
+          "status_code": 201,
+          "response_body": {
+            "id": "inv-5"
+          },
+          "duration_ms": 0.423,
+          "expected_outcome": "Invoice created",
+          "observed_outcome": "HTTP 201",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "match_invoice",
+          "timestamp": "2026-10-11T19:30:44.465544Z",
+          "purpose": "Run the three-way match.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices/inv-5/match",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "matched"
+          },
+          "duration_ms": 0.355,
+          "expected_outcome": "Invoice matched",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        },
+        {
+          "step_name": "approve_invoice",
+          "timestamp": "2026-10-11T19:30:44.465983Z",
+          "purpose": "Approve matched invoice and inspect GL posting.",
+          "method": "POST",
+          "url": "http://localhost:8000/invoices/inv-5/approve",
+          "request_body": null,
+          "status_code": 200,
+          "response_body": {
+            "status": "approved",
+            "journal": {
+              "lines": [
+                {
+                  "debit": "20",
+                  "credit": "0"
+                },
+                {
+                  "debit": "0",
+                  "credit": "20"
+                }
+              ]
+            }
+          },
+          "duration_ms": 0.332,
+          "expected_outcome": "Invoice approved and journal posted",
+          "observed_outcome": "HTTP 200",
+          "interpretation": "Request succeeded.",
+          "deterministic_assertions": [],
+          "verdict": "PASS",
+          "attempt": 1
+        }
+      ],
+      "explanation": ""
+    }
+  ],
+  "summary": {
+    "overall_status": "PASS",
+    "held": 7,
+    "breached": 0,
+    "inconclusive": 0,
+    "errors": 0,
+    "highest_risk_findings": []
+  }
+}

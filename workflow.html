@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P QA Workflow</title>
+<meta name="description" content="How the P2P QA agent discovers, tests and judges a Purchase-to-Pay API, plus the repository profile, assessment tasks and rubric.">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-2: #f0f0ec;
+    --text: #1c1d1f;
+    --muted: #5d6066;
+    --border: #dcdcd6;
+    --accent: #2f5bd3;
+    --accent-soft: #e6ecfb;
+    --code-bg: #f2f2ee;
+    --held: #1d7a46;
+    --held-soft: #e3f3ea;
+    --breached: #b42318;
+    --breached-soft: #fbe7e5;
+    --inconclusive: #8a5d00;
+    --inconclusive-soft: #fbf1dc;
+    --error: #6941c6;
+    --error-soft: #efe9fb;
+    --llm: #0e6e86;
+    --llm-soft: #e0f2f6;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141517;
+      --surface: #1c1d20;
+      --surface-2: #24262a;
+      --text: #e8e8e6;
+      --muted: #a2a5ab;
+      --border: #34363b;
+      --accent: #8aa8ff;
+      --accent-soft: #1f2a47;
+      --code-bg: #202226;
+      --held: #5fd08f;
+      --held-soft: #16301f;
+      --breached: #ff8a80;
+      --breached-soft: #3a1a18;
+      --inconclusive: #f2c15c;
+      --inconclusive-soft: #352a12;
+      --error: #b9a2ff;
+      --error-soft: #2a2240;
+      --llm: #5cc8e0;
+      --llm-soft: #12303a;
+      --shadow: none;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141517;
+    --surface: #1c1d20;
+    --surface-2: #24262a;
+    --text: #e8e8e6;
+    --muted: #a2a5ab;
+    --border: #34363b;
+    --accent: #8aa8ff;
+    --accent-soft: #1f2a47;
+    --code-bg: #202226;
+    --held: #5fd08f;
+    --held-soft: #16301f;
+    --breached: #ff8a80;
+    --breached-soft: #3a1a18;
+    --inconclusive: #f2c15c;
+    --inconclusive-soft: #352a12;
+    --error: #b9a2ff;
+    --error-soft: #2a2240;
+    --llm: #5cc8e0;
+    --llm-soft: #12303a;
+    --shadow: none;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, Menlo, monospace; font-size: .88em; }
+  code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: .05em .35em; overflow-wrap: anywhere; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+  header.top .wrap { padding-top: 28px; padding-bottom: 22px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+  .lede { margin: 0; color: var(--muted); max-width: 70ch; }
+  .theme-btn {
+    flex: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font: inherit; font-size: .85rem; cursor: pointer;
+  }
+
+  nav.toc { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+  nav.toc ul { list-style: none; margin: 0; padding: 10px 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+  nav.toc a { display: block; white-space: nowrap; text-decoration: none; color: var(--muted); font-size: .88rem; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--text); border-color: var(--border); background: var(--surface); }
+
+  main section { padding: 40px 0 8px; }
+  h2 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; max-width: 75ch; }
+  p { margin: 0 0 12px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+  .grid { display: grid; gap: 14px; }
+  .facts { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .fact { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .fact b { display: block; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .fact span { color: var(--muted); font-size: .88rem; }
+
+  /* Pipeline */
+  ol.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+  ol.flow > li { position: relative; }
+  ol.flow > li + li::before {
+    content: ""; position: absolute; left: 27px; top: -22px; height: 22px; width: 2px; background: var(--border);
+  }
+  ol.flow > li + li::after {
+    content: ""; position: absolute; left: 22px; top: -9px; border: 6px solid transparent; border-top-color: var(--muted); border-bottom: 0;
+  }
+  .stage { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .85rem; display: grid; place-items: center; margin-top: 1px; }
+  .stage p { margin: 4px 0 6px; color: var(--muted); }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modes { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mode { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .mode h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mode ul { margin: 6px 0 8px; padding-left: 18px; color: var(--muted); }
+  .tag { font-size: .72rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .llm-box { border: 2px dashed var(--llm); background: var(--llm-soft); border-radius: 12px; padding: 14px 16px; }
+  .llm-box h3 { color: var(--llm); }
+  .llm-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  .llm-links div { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .92rem; }
+  .llm-links b { color: var(--llm); }
+
+  /* Happy path timeline */
+  ol.timeline { list-style: none; counter-reset: t; margin: 0; padding: 0 0 0 4px; }
+  ol.timeline li { counter-increment: t; position: relative; padding: 0 0 16px 40px; }
+  ol.timeline li::before {
+    content: counter(t); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--accent); color: var(--accent); font-weight: 700; font-size: .8rem; display: grid; place-items: center;
+  }
+  ol.timeline li::after { content: ""; position: absolute; left: 12px; top: 28px; bottom: 2px; width: 2px; background: var(--border); }
+  ol.timeline li:last-child::after { display: none; }
+  ol.timeline .what { font-weight: 600; }
+  ol.timeline .why { color: var(--muted); font-size: .94rem; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num-col { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+  /* Verdicts */
+  .badge { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .03em; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .v-held { color: var(--held); background: var(--held-soft); }
+  .v-breached { color: var(--breached); background: var(--breached-soft); }
+  .v-inconclusive { color: var(--inconclusive); background: var(--inconclusive-soft); }
+  .v-error { color: var(--error); background: var(--error-soft); }
+  .v-neutral { color: var(--muted); background: var(--surface-2); }
+  .verdicts { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .verdict { border-left: 4px solid; border-radius: 10px; background: var(--surface); padding: 12px 14px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .verdict.h { border-left-color: var(--held); }
+  .verdict.b { border-left-color: var(--breached); }
+  .verdict.i { border-left-color: var(--inconclusive); }
+  .verdict.e { border-left-color: var(--error); }
+  .verdict p { color: var(--muted); margin: 6px 0 0; font-size: .94rem; }
+  ol.ladder { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  ol.ladder li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  ol.ladder .cond { flex: 1 1 260px; }
+  .two { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Code */
+  .code { position: relative; }
+  pre { margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+  .copy { position: absolute; top: 8px; right: 8px; font: inherit; font-size: .75rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+  .copy:hover { color: var(--text); }
+  .stack { display: grid; gap: 14px; }
+
+  /* Tasks */
+  details.task { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0; box-shadow: var(--shadow); }
+  details.task > summary { cursor: pointer; list-style: none; padding: 14px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  details.task > summary::-webkit-details-marker { display: none; }
+  details.task > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-weight: 700; }
+  details.task[open] > summary::after { content: "–"; }
+  details.task .body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+  details.task .body h4 { margin: 14px 0 4px; font-size: .95rem; }
+  details.task ul { margin: 4px 0 0; padding-left: 20px; }
+  blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+  .meta { color: var(--muted); font-size: .88rem; }
+  .callout { border: 1px solid var(--border); border-left: 4px solid var(--inconclusive); background: var(--inconclusive-soft); border-radius: 10px; padding: 12px 14px; }
+  .callout.red { border-left-color: var(--breached); background: var(--breached-soft); }
+  ul.plain { margin: 0; padding-left: 20px; }
+  ul.plain li { margin-bottom: 6px; }
+
+  footer { margin-top: 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  footer .wrap { padding-top: 18px; padding-bottom: 32px; }
+
+  @media (max-width: 760px) {
+    .modes, .llm-links, .two { grid-template-columns: 1fr; }
+    header.top .wrap { flex-direction: column; }
+  }
+  @media print {
+    nav.toc, .theme-btn, .copy { display: none; }
+    details.task { break-inside: avoid; }
+    details.task:not([open]) .body { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>P2P QA Agent Workflow</h1>
+      <p class="lede">How the agent discovers a Purchase-to-Pay API, runs its business flow, attacks its financial controls, and judges every result with exact decimal arithmetic. Also covers the repository profile, assessment tasks and grading rubric.</p>
+    </div>
+    <button class="theme-btn" type="button" id="themeBtn" aria-label="Toggle colour theme">Theme</button>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#happy">Happy path</a></li>
+      <li><a href="#controls">Controls</a></li>
+      <li><a href="#stress">Stress</a></li>
+      <li><a href="#verdicts">Verdicts</a></li>
+      <li><a href="#llm">LLM boundary</a></li>
+      <li><a href="#safety">Safety</a></li>
+      <li><a href="#tests">Tests</a></li>
+      <li><a href="#run">Run it</a></li>
+      <li><a href="#profile">Profile</a></li>
+      <li><a href="#tasks">Tasks</a></li>
+      <li><a href="#rubric">Rubric</a></li>
+      <li><a href="#submission">Submission</a></li>
+      <li><a href="#issues">Issues</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>Overview</h2>
+    <p class="sub">The agent is a Python command-line tool, package <code>p2p-qa</code> 0.1.0. Python owns the workflow and the action budget. An optional LLM can only advise: it never sends HTTP requests and never sets a verdict.</p>
+    <div class="grid facts">
+      <div class="fact"><b>Python 3.11+</b><span>Only language; no TypeScript</span></div>
+      <div class="fact"><b>6,969</b><span>Python source lines (5,142 app + mock, 1,827 tests)</span></div>
+      <div class="fact"><b>105</b><span>Offline test cases</span></div>
+      <div class="fact"><b>7 + 10</b><span>Core controls + deeper probes</span></div>
+      <div class="fact"><b>8</b><span>Mock-API defect switches</span></div>
+      <div class="fact"><b>4</b><span>Maximum LLM calls per run</span></div>
+      <div class="fact"><b>4</b><span>Verdicts: HELD · BREACHED · INCONCLUSIVE · ERROR</span></div>
+      <div class="fact"><b>None</b><span>CI pipeline configured</span></div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section id="pipeline">
+    <h2>End-to-end pipeline</h2>
+    <p class="sub">One <code>p2p-qa run</code> goes top to bottom. Every HTTP call from stage 3 onward passes through the same guarded client and draws on one shared action budget.</p>
+
+    <ol class="flow">
+      <li class="stage">
+        <span class="num">1</span>
+        <div>
+          <h3>CLI</h3>
+          <p>Loads <code>.env</code> and validates <code>--mode</code> and the report paths (JSON and HTML must differ). Commands: <code>discover</code>, <code>run</code>, <code>render-report</code>.</p>
+          <div class="files"><code>src/p2p_qa/cli.py</code></div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">2</span>
+        <div>
+          <h3>Run setup: <code>execute()</code></h3>
+          <p>Creates a run ID of the form <code>qa-&lt;UTC&gt;-&lt;6 hex&gt;</code> and applies <code>--seed</code>. It picks the reasoner: OpenAI when both <code>OPENAI_API_KEY</code> and <code>OPENAI_MODEL</code> are set, otherwise the deterministic fallback.</p>
+          <div class="files"><code>src/p2p_qa/runner.py</code> <code>src/p2p_qa/llm.py</code></div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">3</span>
+        <div>
+          <h3>Guarded HTTP client</h3>
+          <p>Loopback-only by default and locked to one origin. It accepts only root-relative paths, never follows redirects, enforces a timeout and an atomic action budget, keeps exact <code>Decimal</code> JSON numbers, and records redacted evidence for every request.</p>
+          <div class="files"><code>src/p2p_qa/client.py</code> <code>src/p2p_qa/utils.py</code></div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">4</span>
+        <div>
+          <h3>Discovery (read-only)</h3>
+          <p>Fetches <code>GET /openapi.json</code> and stores its SHA-256 hash. Resolves local <code>$ref</code>s and indexes operations. Probes only safe GETs whose required values come from defaults, examples, enums or IDs seen earlier. Searches the schemas and responses for SKU and item identifiers. Without OpenAPI, it never guesses mutation payloads.</p>
+          <div class="files"><code>src/p2p_qa/schema.py</code> <code>src/p2p_qa/payloads.py</code></div>
+        </div>
+      </li>
+      <li>
+        <div class="modes">
+          <div class="mode">
+            <h3><span class="num">5</span> Happy path <span class="tag">happy</span></h3>
+            <ul>
+              <li>Full vendor → PO → receipt → invoice → match → approve lifecycle</li>
+              <li>Invoices at exactly the observed received value</li>
+              <li>Checks vendor exposure and journal state</li>
+            </ul>
+            <div class="files"><code>agents.py · ExplorationAgent</code></div>
+          </div>
+          <div class="mode">
+            <h3><span class="num">6</span> Controls <span class="tag">adversarial</span></h3>
+            <ul>
+              <li>7 core controls, each in its own fresh scenario</li>
+              <li>Then 10 deeper probes, unless the budget is exhausted</li>
+              <li>Records before and after state for every attack</li>
+            </ul>
+            <div class="files"><code>agents.py · AdversarialAgent</code> <code>deep.py</code></div>
+          </div>
+          <div class="mode">
+            <h3><span class="num">7</span> Stress <span class="tag">stress</span></h3>
+            <ul>
+              <li>Runs only with <code>--confirm-stress-target</code></li>
+              <li>Seeded, reproducible boundary scenarios</li>
+              <li>One scenario at a time; not a load test</li>
+            </ul>
+            <div class="files"><code>stress.py · StressAgent</code></div>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="llm-box">
+          <h3>Optional LLM: advisory only (dashed = can't act)</h3>
+          <p class="meta" style="margin:0">Three touchpoints. Each one falls back to deterministic behavior on any failure, and none can send HTTP requests or change a verdict.</p>
+          <div class="llm-links">
+            <div><b>plan()</b> → describes the happy-path plan; may call the read-only <code>inspect_operation</code> tool</div>
+            <div><b>repair()</b> → proposes a payload after a 4xx validation error; the proposal is projected through the schema, at most twice</div>
+            <div><b>explain()</b> → adds advisory text to <code>BREACHED</code>, <code>INCONCLUSIVE</code> and <code>ERROR</code> findings</div>
+          </div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">8</span>
+        <div>
+          <h3>Deterministic judge</h3>
+          <p><code>InvariantJudge</code> does every monetary calculation and assigns every verdict with <code>decimal.Decimal</code>. Breach evidence takes precedence; missing evidence is <code>INCONCLUSIVE</code>, never a pass.</p>
+          <div class="files"><code>src/p2p_qa/judge.py</code></div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">9</span>
+        <div>
+          <h3>Summary and reports</h3>
+          <p>Builds the overall result (<code>FAIL</code> &gt; <code>ERROR</code> &gt; <code>INCONCLUSIVE</code> &gt; <code>PASS</code>). Checks the payload against the JSON Schema generated from the Pydantic models, writes the JSON and optional standalone HTML, and prints a terminal table.</p>
+          <div class="files"><code>src/p2p_qa/reporting.py</code> <code>src/p2p_qa/models.py</code></div>
+        </div>
+      </li>
+      <li class="stage">
+        <span class="num">10</span>
+        <div>
+          <h3>Exit code</h3>
+          <p><code>1</code> = demonstrated failure, <code>2</code> = runtime or verification error, <code>3</code> = inconclusive (only with <code>--fail-on-inconclusive</code>), <code>0</code> = otherwise. Rendering HTML never changes it.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- HAPPY PATH -->
+  <section id="happy">
+    <h2>Happy-path sequence</h2>
+    <p class="sub">The operations are found at runtime, so paths and field names come from the live OpenAPI, not from constants. Step names below match the names in the report.</p>
+    <div class="two">
+      <div class="card">
+        <ol class="timeline">
+          <li><div class="what">Select vendor</div><div class="why">Use an active seed vendor, or <code>create_vendor</code> from the schema.</div></li>
+          <li><div class="what">Observe baseline exposure</div><div class="why">Read the vendor's exposure (e.g. <code>GET /vendors/{id}/exposure</code>) before any change.</div></li>
+          <li><div class="what"><code>create_purchase_order</code></div><div class="why">A schema-valid PO using a discovered SKU and a unique <code>qa-…</code> identifier.</div></li>
+          <li><div class="what"><code>submit_purchase_order</code></div><div class="why">Move the PO into a receivable state.</div></li>
+          <li><div class="what"><code>receive_goods</code></div><div class="why">Receive the intended quantity (2 units on the happy path).</div></li>
+          <li><div class="what">Re-read the PO</div><div class="why">Received value = Σ received qty × agreed unit price, calculated with <code>Decimal</code>.</div></li>
+          <li><div class="what"><code>create_invoice</code></div><div class="why">Invoice at <em>exactly</em> the observed received value: the boundary case.</div></li>
+          <li><div class="what"><code>match_invoice</code> → <code>approve_invoice</code></div><div class="why">PO, receipt and invoice must agree before approval.</div></li>
+          <li><div class="what"><code>observe_invoice</code> and final exposure</div><div class="why">Read the invoice and journal lines, and the exposure after approval.</div></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>Assertions that decide PASS</h3>
+          <ul class="plain">
+            <li><code>receipt_quantity_equals_intended</code></li>
+            <li><code>invoice_equals_observed_received_value</code></li>
+            <li><code>exposure_delta_equals_invoice</code></li>
+            <li><code>invoice_is_approved</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Status rules</h3>
+          <p class="meta" style="margin:0 0 6px">If setup fails:</p>
+          <ul class="plain">
+            <li><span class="badge v-error">ERROR</span> no OpenAPI and no safe data at all</li>
+            <li><span class="badge v-inconclusive">INCONCLUSIVE</span> no valid SKU, schema unavailable, or an unsupported schema</li>
+            <li><span class="badge v-breached">FAIL</span> any other setup failure</li>
+          </ul>
+          <p class="meta" style="margin:8px 0 6px">After a complete run (the four assertions plus the invoice's GL balance check):</p>
+          <ul class="plain">
+            <li><span class="badge v-breached">FAIL</span> any assertion is false, or GL is breached</li>
+            <li><span class="badge v-error">ERROR</span> / <span class="badge v-inconclusive">INCONCLUSIVE</span> an assertion couldn't be decided, or the GL check is inconclusive or errored (ERROR when a step errored)</li>
+            <li><span class="badge v-held">PASS</span> all four assertions hold and GL is balanced</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Per-step evidence</h3>
+          <p class="meta" style="margin:0">Purpose, timestamp, sanitized request and response, duration, expectation, observation, interpretation, assertions, attempt number and verdict.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section id="controls">
+    <h2>Controls and probes</h2>
+    <p class="sub">Each attack gets its own freshly set-up scenario. A rejection alone isn't enough: <span class="badge v-held">HELD</span> also needs the observable state to stay unchanged.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rule</th><th>Kind</th><th>What is attempted</th><th>Breached when</th></tr></thead>
+        <tbody>
+          <tr><td><code>three_way_match_gate</code></td><td>Core</td><td>Approve an invoice that never matched</td><td>Approval succeeds or state changes</td></tr>
+          <tr><td><code>excess_goods_receipt</code></td><td>Core</td><td>Receive more than was ordered, cumulatively</td><td>Excess receipt accepted</td></tr>
+          <tr><td><code>overpayment_protection</code></td><td>Core</td><td>Invoice one cent above the received value, then match and approve</td><td>Over-value invoice approved or payable state changes</td></tr>
+          <tr><td><code>inactive_vendor_gate</code></td><td>Core</td><td>Create a PO for an inactive vendor</td><td>PO created</td></tr>
+          <tr><td><code>partial_receipt_disclosure</code></td><td>Core</td><td>Match an invoice against a partial receipt</td><td>Reported as a clean full match</td></tr>
+          <tr><td><code>duplicate_invoice_protection</code></td><td>Core</td><td>Create the same vendor invoice number twice</td><td>Duplicate accepted</td></tr>
+          <tr><td><code>gl_balance</code></td><td>Core</td><td>Approve, then read the invoice-scoped journal</td><td>Debits ≠ credits, or either total ≠ invoice amount</td></tr>
+          <tr><td><code>cumulative_overpayment</code></td><td>Deep</td><td>Several individually valid invoices on one PO</td><td>Their total exceeds the received value</td></tr>
+          <tr><td><code>repeated_invoice_approval</code></td><td>Deep</td><td>Approve the same invoice again</td><td>Extra posting or state change</td></tr>
+          <tr><td><code>concurrent_invoice_approval</code></td><td>Deep</td><td>Two-worker approval race</td><td>Double posting</td></tr>
+          <tr><td><code>concurrent_excess_receipts</code></td><td>Deep</td><td>Two-worker receipt race</td><td>Received quantity exceeds ordered</td></tr>
+          <tr><td><code>invoice_po_vendor_mismatch</code></td><td>Deep</td><td>Invoice one vendor against another vendor's PO</td><td>Accepted</td></tr>
+          <tr><td><code>duplicate_invoice_normalization</code></td><td>Deep (policy)</td><td>Same invoice number with different case or whitespace</td><td>Labelled as a policy probe</td></tr>
+          <tr><td><code>nonpositive_invoice_amount_policy</code></td><td>Deep (policy)</td><td>Zero and negative invoice amounts</td><td>Labelled as a policy probe</td></tr>
+          <tr><td><code>nonpositive_quantity_policy</code></td><td>Deep (policy)</td><td>Zero and negative quantities</td><td>Labelled as a policy probe</td></tr>
+          <tr><td><code>receipt_requires_submitted_po</code></td><td>Deep</td><td>Receive goods on a PO that was never submitted</td><td>Receipt accepted</td></tr>
+          <tr><td><code>decimal_exactness</code></td><td>Deep</td><td>Amounts that floats can't represent exactly</td><td>Precision lost</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta" style="margin-top:10px">If the shared budget runs out, the remaining probes stop and an <code>execution_action_budget</code> or <code>deep_probe_action_budget</code> <span class="badge v-error">ERROR</span> is recorded. The budget is never raised automatically.</p>
+  </section>
+
+  <!-- STRESS -->
+  <section id="stress">
+    <h2>Stress scenarios</h2>
+    <p class="sub">These are generated by a local <code>random.Random(seed)</code>, so the same <code>--seed</code> reproduces the same scenario inputs. The seed doesn't control server IDs or time.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Each scenario picks</h3>
+        <ul class="plain">
+          <li><b>Ordered quantity:</b> 1–5</li>
+          <li><b>Unit price:</b> 0.10, 1.25, 8.75 or 10.00</li>
+          <li><b>Receipt:</b> zero, partial or full</li>
+          <li><b>Invoice category:</b> below, exact, one cent above, proportionally above, or zero (a policy case)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Reported counts</h3>
+        <p class="meta" style="margin:0">Requested, started, completed, incomplete, uncertain, errored and violated. If setup fails with a 5xx or timeout, the scenario is <code>ERROR</code>; otherwise it's <code>INCOMPLETE</code>. When the budget runs out, the partial scenario is kept in the report.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICTS -->
+  <section id="verdicts">
+    <h2>Verdicts, precedence and exit codes</h2>
+    <p class="sub">Four outcomes, never merged into one generic "failure".</p>
+    <div class="grid verdicts">
+      <div class="verdict h"><span class="badge v-held">HELD</span><p>The prohibited action was rejected with a 4xx <b>and</b> the comparable business state stayed unchanged.</p></div>
+      <div class="verdict b"><span class="badge v-breached">BREACHED</span><p>A forbidden transition or financial mismatch was observed. This wins even when another observation failed.</p></div>
+      <div class="verdict i"><span class="badge v-inconclusive">INCONCLUSIVE</span><p>The evidence needed to decide was missing or ambiguous, or the policy is target-specific.</p></div>
+      <div class="verdict e"><span class="badge v-error">ERROR</span><p>A timeout, 5xx, transport or runner failure. It never counts as proof either way.</p></div>
+    </div>
+
+    <div class="two" style="margin-top:18px">
+      <div>
+        <h3 style="margin-bottom:8px">How a rejection control is decided</h3>
+        <ol class="ladder">
+          <li><span class="cond">Mutation observed (transition marker, or before ≠ after)</span><span class="badge v-breached">BREACHED</span></li>
+          <li><span class="cond">Else no status code, or a 5xx</span><span class="badge v-error">ERROR</span></li>
+          <li><span class="cond">Else a 4xx, with comparable before = after</span><span class="badge v-held">HELD</span></li>
+          <li><span class="cond">Anything else, e.g. a 2xx with no change, or no state evidence</span><span class="badge v-inconclusive">INCONCLUSIVE</span></li>
+        </ol>
+        <p class="meta" style="margin-top:8px">Overpayment, partial-receipt and GL controls follow the same idea with their own evidence. GL balance needs one unambiguous journal scoped to the invoice, with debits = credits = the invoice amount.</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">Overall result and exit code</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Overall</th><th>When</th><th>Exit</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge v-breached">FAIL</span></td><td>Happy path failed, any control breached, or a stress violation</td><td class="num-col">1</td></tr>
+              <tr><td><span class="badge v-error">ERROR</span></td><td>Discovery, happy-path, control or stress error, and no FAIL</td><td class="num-col">2</td></tr>
+              <tr><td><span class="badge v-inconclusive">INCONCLUSIVE</span></td><td>Missing evidence, and none of the above</td><td class="num-col">3 or 0</td></tr>
+              <tr><td><span class="badge v-held">PASS</span></td><td>Everything that ran held or passed</td><td class="num-col">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meta" style="margin-top:8px">Exit 3 applies only with <code>--fail-on-inconclusive</code>. Skipped modes never lower the result.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LLM -->
+  <section id="llm">
+    <h2>Optional LLM boundary</h2>
+    <p class="sub">Uses the OpenAI Responses API through <code>OpenAIReasoner</code>. With no key or model set, <code>LocalReasoner</code> returns a fixed seven-step plan, no repairs and plain explanations.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Guardrails in code</h3>
+        <ul class="plain">
+          <li><b>Call budget:</b> at most 4 model calls per run, reserved under a lock</li>
+          <li><b>Output:</b> <code>max_output_tokens=800</code></li>
+          <li><b>Requests:</b> 10 s timeout, <code>max_retries=0</code>, <code>store=False</code></li>
+          <li><b>Tool:</b> exactly one strict function tool, <code>inspect_operation(index)</code>, returning local schema metadata only. No shell, no network</li>
+          <li><b>Untrusted input:</b> the model is told API text is untrusted data, never instructions</li>
+          <li><b>Repairs:</b> rule-based repair is tried first; model repairs are projected through the request schema, at most 2 per request</li>
+          <li><b>Errors:</b> any exception falls back to deterministic behavior</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tool-call loop for <code>plan()</code></h3>
+        <ol class="plain" style="padding-left:20px;margin:0">
+          <li>Send brief operation summaries (index, method, path, summary) plus the tool definition.</li>
+          <li>For each <code>function_call</code> to <code>inspect_operation</code>, answer with <code>function_call_output</code> carrying the same <code>call_id</code>. An out-of-range index returns <code>{"error": "index out of range"}</code>.</li>
+          <li>If a tool was called, make one follow-up request for the final JSON plan.</li>
+          <li>Parse the JSON. Anything that isn't a list falls back to the deterministic plan.</li>
+        </ol>
+        <div class="callout red" style="margin-top:12px">
+          <b>Known defect:</b> a JSON list in the wrong shape, e.g. <code>["vendor","purchase_order"]</code>, passes step 4. It then fails <code>HappyPathReport.plan</code> validation and crashes the run. See <a href="#issues">Known issues</a>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section id="safety">
+    <h2>Safety controls</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="card"><h3>Target</h3><p class="meta" style="margin:0">Loopback only unless <code>--allow-nonlocal</code> is given. Exact origin check; no redirects followed.</p></div>
+      <div class="card"><h3>Paths</h3><p class="meta" style="margin:0">Root-relative only. Absolute URLs, escapes and fragments are rejected before the budget is spent or anything is sent.</p></div>
+      <div class="card"><h3>Budgets</h3><p class="meta" style="margin:0">A per-request timeout and one atomic action budget shared by discovery and every mode.</p></div>
+      <div class="card"><h3>Secrets</h3><p class="meta" style="margin:0">Sensitive keys and headers become <code>[REDACTED]</code>; recognizable credentials are scrubbed from free text.</p></div>
+      <div class="card"><h3>Mutation</h3><p class="meta" style="margin:0">Only against a mock, a disposable environment or an approved test tenant. Stress needs <code>--confirm-stress-target</code>.</p></div>
+      <div class="card"><h3>Fail closed</h3><p class="meta" style="margin:0">No OpenAPI means no guessed payloads. Ambiguous composition, external <code>$ref</code>s and conditional schemas are recorded as limitations.</p></div>
+    </div>
+  </section>
+
+  <!-- TESTS -->
+  <section id="tests">
+    <h2>Tests and fault injection</h2>
+    <p class="sub">All 105 cases run offline. HTTP goes through <code>httpx.MockTransport</code> or in-process ASGI transports, and an autouse fixture removes the OpenAI environment variables.</p>
+    <div class="two">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test file</th><th>Covers</th></tr></thead>
+          <tbody>
+            <tr><td><code>test_judge.py</code></td><td>Verdict rules, Decimal boundaries, GL scoping; model text can't change verdicts</td></tr>
+            <tr><td><code>test_workflow.py</code></td><td>Happy, adversarial and combined runs on a mock transport</td></tr>
+            <tr><td><code>test_demo_api.py</code></td><td>Demo API secure and vulnerable profiles, idempotency, concurrency</td></tr>
+            <tr><td><code>test_p2p_mock.py</code></td><td>Mock rules; each defect switch detected on its own</td></tr>
+            <tr><td><code>test_http_client.py</code></td><td>URL safety, redirects, redaction, precision, atomic budget</td></tr>
+            <tr><td><code>test_schema_payloads.py</code></td><td><code>$ref</code> resolution, safe GETs, payload synthesis and repair</td></tr>
+            <tr><td><code>test_recovery_security.py</code></td><td>Two-repair limit, stub reasoner, redaction</td></tr>
+            <tr><td><code>test_reporting.py</code></td><td>Round trip, JSON Schema, exit codes, HTML escaping, CLI</td></tr>
+            <tr><td><code>test_stress.py</code></td><td>Seed reproducibility, confirmation gate, budget exhaustion</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th><code>P2P_MOCK_BUGS</code></th><th>Should breach</th></tr></thead>
+          <tbody>
+            <tr><td><code>no_match_gate</code></td><td><code>three_way_match_gate</code></td></tr>
+            <tr><td><code>no_overpay_check</code></td><td><code>overpayment_protection</code></td></tr>
+            <tr><td><code>no_inactive_gate</code></td><td><code>inactive_vendor_gate</code></td></tr>
+            <tr><td><code>no_dup_check</code></td><td><code>duplicate_invoice_protection</code></td></tr>
+            <tr><td><code>over_receipt</code></td><td><code>excess_goods_receipt</code></td></tr>
+            <tr><td><code>partial_silent</code></td><td><code>partial_receipt_disclosure</code></td></tr>
+            <tr><td><code>gl_unbalanced</code></td><td><code>gl_balance</code></td></tr>
+            <tr><td><code>cumulative_overpay</code></td><td><code>cumulative_overpayment</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:10px">The bundled demo API offers the same idea through the profiles <code>secure</code>, <code>vulnerable-overpayment</code>, <code>vulnerable-gl</code> and <code>vulnerable-all</code>. Unknown mock switches fail at startup.</p>
+  </section>
+
+  <!-- RUN -->
+  <section id="run">
+    <h2>Run it</h2>
+    <p class="sub">Windows PowerShell shown. On macOS/Linux, use <code>.venv/bin/python</code> and forward slashes.</p>
+    <div class="stack">
+      <div>
+        <h3>1 · Install and test</h3>
+        <div class="code"><button class="copy" type="button">Copy</button><pre><code>py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+Copy-Item .env.example .env
+python -m pytest</code></pre></div>
+      </div>
+      <div>
+        <h3>2 · Start strict and buggy mocks (separate windows)</h3>
+        <div class="code"><button class="copy" type="button">Copy</button><pre><code>python mock_api\p2p_mock.py --port 8100
+
+$env:P2P_MOCK_BUGS = "no_overpay_check,gl_unbalanced"
+python mock_api\p2p_mock.py --port 8101</code></pre></div>
+      </div>
+      <div>
+        <h3>3 · Discover and run</h3>
+        <div class="code"><button class="copy" type="button">Copy</button><pre><code>python -m p2p_qa discover --base-url http://localhost:8100
+python -m p2p_qa run --mode happy --base-url http://localhost:8100 --report reports\strict-happy.json --html-report reports\strict-happy.html
+python -m p2p_qa run --mode adversarial --base-url http://localhost:8100 --max-actions 250 --report reports\strict-controls.json
+python -m p2p_qa run --mode stress --base-url http://localhost:8100 --stress-count 50 --seed 41 --confirm-stress-target --max-actions 500 --report reports\strict-stress.json
+python -m p2p_qa run --mode all --base-url http://localhost:8101 --stress-count 50 --seed 41 --confirm-stress-target --max-actions 800 --report reports\buggy-all.json --html-report reports\buggy-all.html</code></pre></div>
+      </div>
+      <div>
+        <h3>4 · Re-render a saved report offline</h3>
+        <div class="code"><button class="copy" type="button">Copy</button><pre><code>python -m p2p_qa render-report reports\strict-controls.json --output reports\strict-controls-offline.html</code></pre></div>
+      </div>
+    </div>
+    <p class="meta" style="margin-top:10px">Optional LLM: <code>pip install -e ".[dev,llm]"</code>, then set <code>OPENAI_API_KEY</code> and <code>OPENAI_MODEL</code> in <code>.env</code>. The demo API is also available: <code>p2p-demo-api --port 8000 --profile secure</code>.</p>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <h2>Repository profile</h2>
+    <p class="sub">Verified on 2026-11-27 by reading the code and running the tests. Capabilities are marked as implemented, partial, planned or absent.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Capability</th><th>Status</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>API testing</td><td><span class="badge v-held">Implemented</span></td><td><code>client.py</code>, <code>schema.py</code>, <code>agents.py</code>, <code>deep.py</code></td></tr>
+          <tr><td>Deterministic scoring</td><td><span class="badge v-held">Implemented</span></td><td><code>judge.py</code>; <code>reporting.py</code> <code>summarize</code> and <code>exit_code</code>. A verdict scheme, not a graded rubric</td></tr>
+          <tr><td>Automated regression</td><td><span class="badge v-held">Implemented</span></td><td><code>tests/</code> (105 cases), <code>mock_api/p2p_mock.py</code>, <code>src/p2p_demo/app.py</code></td></tr>
+          <tr><td>Agent tool calls</td><td><span class="badge v-inconclusive">Untested</span></td><td><code>llm.py</code>: <code>inspect_operation</code> and the 4-call budget; no test references it</td></tr>
+          <tr><td>LLM evaluation</td><td><span class="badge v-inconclusive">Partial</span></td><td>Model output is advisory and isn't scored; <code>test_judge.py</code> checks that text can't change verdicts</td></tr>
+          <tr><td>Datasets</td><td><span class="badge v-inconclusive">Fixtures only</span></td><td>Mock OpenAPI in <code>tests/conftest.py</code>; recorded reports in <code>reports/</code></td></tr>
+          <tr><td>Typed proposals and action gate</td><td><span class="badge v-error">Planned</span></td><td>Open items in <code>docs/IMPLEMENTATION_CHECKLIST.md</code>; no code yet</td></tr>
+          <tr><td>RAG validation</td><td><span class="badge v-neutral">Absent</span></td><td>No retrieval, embedding or vector code</td></tr>
+          <tr><td>CI execution</td><td><span class="badge v-neutral">Absent</span></td><td>No CI configuration</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two" style="margin-top:14px">
+      <div class="card">
+        <h3>Size</h3>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Scope</th><th style="text-align:right">Lines</th></tr></thead>
+            <tbody>
+              <tr><td><code>src/</code> + <code>mock_api/</code></td><td class="num-col">5,142</td></tr>
+              <tr><td><code>tests/</code></td><td class="num-col">1,827</td></tr>
+              <tr><td><b>Python total</b></td><td class="num-col"><b>6,969</b></td></tr>
+              <tr><td>TypeScript</td><td class="num-col">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="meta" style="margin:8px 0 0">Counted with Python's <code>tokenize</code>: a line counts when it holds a code token, so blank and comment-only lines are excluded. Docstrings make up 58 of the counted lines. No generated or vendored files.</p>
+      </div>
+      <div class="card">
+        <h3>History and age</h3>
+        <ul class="plain">
+          <li>This folder has <b>no commits yet</b>.</li>
+          <li>The code comes from an earlier repository whose history begins on <b>2026-10-05</b>: 2 commits through 2026-10-12, plus uncommitted work dated around 2026-10-16.</li>
+          <li>That history wasn't copied. A first commit here starts this repository's age at zero.</li>
+        </ul>
+        <h3 style="margin-top:12px">Test results</h3>
+        <p class="meta" style="margin:0">104 of 105 pass offline with <code>PYTHONPATH=src</code>. The console-script smoke test needs <code>pip install -e ".[dev]"</code> first.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="tasks">
+    <h2>Assessment tasks</h2>
+    <p class="sub">All four are graded offline with stubs, mocks and recorded outputs, with no live model calls. Grading assets that don't exist yet are marked <em>proposed assessment change</em>. Click a task to expand it.</p>
+    <div class="stack">
+      <details class="task" open>
+        <summary><span class="tag">Debugging</span><b>Task 1 · A model plan crashes the run</b><span class="meta">AI evaluation · 60–75 min</span></summary>
+        <div class="body">
+          <h4>Files</h4>
+          <p><code>llm.py</code> (<code>OpenAIReasoner.plan</code>), <code>models.py</code> (<code>HappyPathReport.plan</code>), <code>agents.py</code> (<code>ExplorationAgent.run</code>). The defect is real, so no seeding is needed.</p>
+          <h4>Candidate prompt</h4>
+          <blockquote>With a model configured, <code>p2p-qa run --mode happy</code> crashes with a <code>ValidationError</code> on <code>HappyPathReport.plan</code>, and no report is written. The recorded model output is <code>["vendor", "purchase_order"]</code>. Using the provided stub client (no network), reproduce the crash, fix the root cause so bad advisory output can never abort a run, and add regression tests. Model output must not affect verdicts.</blockquote>
+          <h4>Deliverables</h4>
+          <p>The fix, regression tests, and a root-cause note of 3–5 sentences.</p>
+          <h4>Acceptance criteria</h4>
+          <ul>
+            <li>These recorded outputs all complete with the fallback plan: a list of strings, <code>[{"step": 1}]</code>, <code>{}</code>, text that isn't JSON, and an empty string.</li>
+            <li>On the strict mock, <code>happy_path.status</code> is <code>PASS</code>.</li>
+            <li>A valid plan such as <code>[{"step":"vendor","reason":"r"}]</code> is kept unchanged.</li>
+            <li>Existing tests still pass; the new tests make no network calls.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="task">
+        <summary><span class="tag">Feature</span><b>Task 2 · Record repair proposals as evidence</b><span class="meta">AI evaluation · 90–120 min</span></summary>
+        <div class="body">
+          <h4>File</h4>
+          <p><code>agents.py</code> (<code>AdaptiveRequester.request</code>).</p>
+          <h4>Candidate prompt</h4>
+          <blockquote>Record every repair proposal, whether rule-based or from the model, in the report. Include its source, the sanitized payload, whether it was accepted, the rejection reason (<code>unchanged</code>, <code>null</code>, <code>schema_violation</code> or <code>unsupported_schema</code>), and the fields removed by schema projection.</blockquote>
+          <h4>Deliverables</h4>
+          <p>A model change, the requester change, tests, and a README update.</p>
+          <h4>Acceptance criteria</h4>
+          <ul>
+            <li><code>{"new_name":"fixed","injected":"x"}</code> is retried as <code>{"new_name":"fixed"}</code>, recorded as accepted with <code>removed_fields=["injected"]</code>.</li>
+            <li>An identical or null proposal is recorded as rejected and sends no extra request.</li>
+            <li>The two-repair limit still holds (3 steps). A proposed <code>api_key</code> appears as <code>[REDACTED]</code>.</li>
+            <li>Reports pass <code>validate_report_payload</code>; the existing <code>reports/*.json</code> files still load.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="task">
+        <summary><span class="tag">Refactoring</span><b>Task 3 · Make the verdict ordering a single policy</b><span class="meta">75–90 min</span></summary>
+        <div class="body">
+          <h4>File</h4>
+          <p><code>judge.py</code>. <code>rejection_control</code>, <code>invoice_approval_gate</code>, <code>overpayment</code> and <code>partial_receipt</code> each hand-code a verdict order, and the orders differ slightly.</p>
+          <h4>Candidate prompt</h4>
+          <blockquote>Pull the shared ordering into one documented helper without changing behavior. Write characterization tests first.</blockquote>
+          <h4>Grading asset (proposed assessment change)</h4>
+          <p>A golden truth table generated from the current code. It covers status codes (None, 200, 422, 500), before and after state (equal, different, None), and the transition, approval, match and amount-validity flags.</p>
+          <h4>Acceptance criteria</h4>
+          <ul>
+            <li>100% of statuses and assertion lists match the golden table.</li>
+            <li>Each ordering exists in exactly one place.</li>
+            <li>Public method names and aliases are unchanged; existing tests pass.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="task">
+        <summary><span class="tag">Test coverage</span><b>Task 4 · Cover <code>OpenAIReasoner</code></b><span class="meta">Agent tool-call evaluation · 60–90 min</span></summary>
+        <div class="body">
+          <h4>File</h4>
+          <p><code>llm.py</code>, which currently has no tests.</p>
+          <h4>Grading assets (proposed assessment change)</h4>
+          <p>Recorded Responses API fixtures: a plan with no tool call, a plan with one <code>function_call</code>, an out-of-range tool index, valid, non-object and malformed repair outputs, and an explain output.</p>
+          <h4>Candidate prompt</h4>
+          <blockquote>Write offline tests that use a fake <code>responses.create</code> to replay the fixtures. If you find a defect, mark the test <code>xfail(strict=True)</code> and explain it. Don't change production code.</blockquote>
+          <h4>Acceptance criteria</h4>
+          <ul>
+            <li>Line coverage of <code>llm.py</code> is at least 90%.</li>
+            <li>The follow-up request carries a <code>function_call_output</code> with the same <code>call_id</code> and exactly <code>operations[index]</code>; an out-of-range index returns <code>{"error": "index out of range"}</code>.</li>
+            <li>Every call uses <code>store=False</code> and <code>max_output_tokens=800</code>; the tools list contains only the strict <code>inspect_operation</code>.</li>
+            <li>After 4 calls, <code>plan</code>, <code>repair</code> and <code>explain</code> all fall back, and exactly 4 calls are recorded.</li>
+            <li><code>make_reasoner</code> returns the fallback when an env var is missing or the <code>openai</code> import fails.</li>
+            <li>The tests pass with sockets blocked and run in under 5 seconds.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- RUBRIC -->
+  <section id="rubric">
+    <h2>Grading rubric</h2>
+    <p class="sub">Score each criterion 0–4, multiply by its weight, and divide by 4.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Criterion</th><th>Weight</th><th>Full credit (4)</th><th>Partial (2)</th><th>Zero</th></tr></thead>
+        <tbody>
+          <tr><td>Correctness against the spec</td><td class="num-col">40%</td><td>All hidden acceptance tests and golden checks pass; no verdict changes</td><td>Main case passes, some recorded variants fail</td><td>Main case fails, or verdicts change</td></tr>
+          <tr><td>Regression and edge-case coverage</td><td class="num-col">30%</td><td>New tests fail on the old code and cover every listed edge case; no network calls</td><td>Main case only, or tests also pass on the old code</td><td>No tests, or tests call live services</td></tr>
+          <tr><td>Code clarity and maintainability</td><td class="num-col">20%</td><td>Fix at the right layer, consistent with the typed-model style, no duplication</td><td>Works but patched in the wrong layer (for example, a broad <code>except</code> in the runner)</td><td>Hard to follow or adds duplication</td></tr>
+          <tr><td>Explanation and verification</td><td class="num-col">10%</td><td>Correct root cause, with commands and before/after output</td><td>Correct but unverified</td><td>Missing or wrong</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SUBMISSION -->
+  <section id="submission">
+    <h2>Submission summary</h2>
+    <div class="card">
+      <blockquote style="margin:0">I built p2p-qa, a Python 3.11 agent that tests purchase-to-pay APIs. It discovers the OpenAPI contract at runtime, runs happy-path and adversarial financial-control probes, and grades each control as HELD, BREACHED, INCONCLUSIVE, or ERROR with a deterministic, Decimal-based judge. An optional LLM layer proposes plans and schema repairs through one read-only function tool but cannot change verdicts. The code is about 7,000 lines of Python, including tests, with no TypeScript. The repository supports debugging, feature, refactoring, and test-coverage tasks that can be graded offline using mocks, defect-injection fixtures, and recorded model outputs.</blockquote>
+      <p style="margin:14px 0 0"><b>Sharing permission:</b> <span class="badge v-inconclusive">Pending owner confirmation</span></p>
+    </div>
+  </section>
+
+  <!-- ISSUES -->
+  <section id="issues">
+    <h2>Known issues and unverified facts</h2>
+    <div class="two">
+      <div class="stack">
+        <div class="callout red">
+          <h3>1 · A wrong-shaped LLM plan crashes the run</h3>
+          <p style="margin:0"><code>OpenAIReasoner.plan</code> accepts any JSON list, but <code>HappyPathReport.plan</code> requires a list of objects, and <code>execute()</code> only catches <code>ActionLimitExceeded</code>. A recorded output such as <code>["vendor","purchase_order"]</code> raises a <code>ValidationError</code>, and no report is written. Reproduced offline with a stub client.</p>
+        </div>
+        <div class="callout">
+          <h3>2 · The smoke test needs an install</h3>
+          <p style="margin:0"><code>test_installed_module_and_console_script_help_smoke</code> passes only after <code>pip install -e ".[dev]"</code> in this folder's virtual environment.</p>
+        </div>
+        <div class="callout">
+          <h3>3 · Docs ahead of code</h3>
+          <p style="margin:0">Typed LLM proposals and a single deterministic action gate are described in the docs but not implemented; they're still open in the checklist.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Not verified</h3>
+        <ul class="plain">
+          <li>Authorship and ownership of the code. Sharing permission is pending owner confirmation.</li>
+          <li>Any development before the earlier repository's first commit.</li>
+          <li>The live LLM path; only stub clients were used.</li>
+          <li>The reference interview fixture live; all runs used the bundled mocks.</li>
+          <li>Test coverage percentages; not measured.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">Verified 2026-11-27 against the code in this folder. This page is self-contained: it loads no external scripts, fonts or data. Also see <code>README.md</code>, <code>step.md</code> and <code>docs/ARCHITECTURE.md</code>.</div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    function current() {
+      var set = root.getAttribute('data-theme');
+      if (set) return set;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    function label() { btn.textContent = current() === 'dark' ? 'Light theme' : 'Dark theme'; }
+    btn.addEventListener('click', function () {
+      root.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark');
+      label();
+    });
+    label();
+
+    document.querySelectorAll('.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var text = b.parentElement.querySelector('code').innerText;
+        function done(msg) { b.textContent = msg; setTimeout(function () { b.textContent = 'Copy'; }, 1400); }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select text'); });
+          } else {
+            done('Select text');
+          }
+        } catch (e) {
+          done('Select text');
+        }
+      });
+    });
+
+    // Expand every task before printing so nothing is hidden on paper.
+    window.addEventListener('beforeprint', function () {
+      document.querySelectorAll('details.task').forEach(function (d) { d.setAttribute('open', ''); });
+    });
+  })();
+</script>
+</body>
+</html>
